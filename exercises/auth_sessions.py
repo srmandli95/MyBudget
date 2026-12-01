@@ -28,12 +28,13 @@ def logout(session_id: str) -> None:
 
         del session_storage[session_id]
 
+if __name__ == "__main__":
+    # Existing active/expired/logout demonstration
+    active = create_session(7, lifetime_seconds=60)
+    print(get_user(active))  # 7
 
-active = create_session(7, lifetime_seconds=60)
-print(get_user(active))  # 7
+    expired = create_session(8, lifetime_seconds=0)
+    print(get_user(expired))  # None
 
-expired = create_session(8, lifetime_seconds=0)
-print(get_user(expired))  # None
-
-logout(active)
-print(get_user(active))  # None
+    logout(active)
+    print(get_user(active))  # None
