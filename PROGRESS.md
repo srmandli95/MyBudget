@@ -1,8 +1,20 @@
 # Progress
 
-Last updated: 2026-11-25.
+Last updated: 2026-12-01.
 
 ## Current milestone
+
+Current auth checkpoint (2026-12-01): HTTP cookie creation and session lookup now
+work in exercises/auth_cookies.py. FastAPI/Uvicorn are declared in the dev group;
+auth_sessions.py demonstration is guarded. Local Uvicorn HTTP check passed:
+missing cookie -> 401; POST /demo-login -> 200 plus Set-Cookie; client cookie jar
+automatically reused it for GET /me -> 200 {"user_id": 7}; unknown session -> 401.
+Server was bound to loopback on a temporary port and stopped after checking.
+This used a Python HTTP client's cookie jar, not manual browser verification.
+HTTP expiry, logout endpoint, CSRF, and password authentication remain pending;
+demo login still deliberately creates a session for hardcoded User 7. No full
+application suite run. Next focused extension: HTTP logout and cookie removal,
+then password hashing/verification as a separate mechanism.
 
 Conceptual track: backend HTTP/authentication, with isolated hands-on auth
 exercises. Integrated MyBudget development remains deferred.
