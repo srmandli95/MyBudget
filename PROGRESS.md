@@ -1,8 +1,51 @@
 # Progress
 
-Last updated: 2026-12-01.
+Last updated: 2026-12-02.
 
 ## Current milestone
+
+Latest checkpoint (2026-12-02): credential login and request/response concepts.
+exercises/auth_cookies.py now accepts a LoginInput Pydantic body, looks up the
+fictional user, verifies the stored password hash, and creates the session only
+after successful authentication. Reviewed the saved implementation. A direct
+HTTP request to the learner's running localhost:8000/login returned 200 and a
+Set-Cookie header; no session value was printed. Earlier in-process ASGI check
+also returned 200 with Set-Cookie. The learner's browser screenshot showed /me
+returning user_id 7, and the learner confirmed session_id in Chrome's cookie
+storage. The Network panel's missing header display remains unexplained; do not
+claim a specific browser bug or that a server restart resolved it.
+
+Concepts recorded: JSON body -> validated LoginInput instance versus the full
+Request; framework-supplied Response for cookie/header customization; automatic
+JSON responses without a Response parameter; Pydantic runtime validation versus
+ordinary annotations/dataclasses; missing versus empty string fields; explicit
+Field(min_length=1); request validation (422) versus authentication failure (401).
+Focused model check confirmed that the currently saved username: str rejects a
+missing field but accepts "". Learner reported the min_length change worked, but
+the saved file inspected at recording time still has username: str and no Field
+import. Record the concept as learned, not that constraint as independently
+verified in the saved handler. Do not overwrite learner exercise code.
+
+Next: HTTP logout in this isolated cookie/session exercise, demonstrating both
+server-side session invalidation and browser-cookie removal. Credential failure
+branches have been reviewed but not independently exercised over HTTP in this
+checkpoint. Full application tests were not run for this documentation update.
+Sliding expiry/rotation, shared session storage, and browser security defenses
+remain pending; integrated MyBudget development remains deferred.
+
+Previous checkpoint (2026-12-02): password hashing exercise reviewed and run after
+the learner added the second-hash comparison. .venv/bin/python -m
+exercises.password_hashing exited 0 and printed True, False, False: correct
+password verifies, wrong one fails, identical password hashes differ by salt.
+pwdlib[argon2] is declared as a dev dependency. Explained one-way verification,
+hash/salt representation, database leaks versus stolen plaintext, and HTTPS
+transport versus password hashing in storage. Recorded accumulated cookie scope,
+attributes, copying/replay, and FastAPI Request/Response supply/merge concepts.
+Browser inspection instructions were given and discussed, but no independently
+observed manual browser test is claimed. Learner explicitly deferred cookie-theft
+hardening; do not block the next lesson on those defenses.
+The subsequent credential-checking /login work is recorded above. HTTP logout,
+sliding expiry/rotation, and security defenses are still pending, not complete.
 
 Current auth checkpoint (2026-12-01): HTTP cookie creation and session lookup now
 work in exercises/auth_cookies.py. FastAPI/Uvicorn are declared in the dev group;
@@ -58,9 +101,12 @@ actual cookies/headers in a minimal HTTP harness after framework prerequisites.
 Keep integrated app development deferred.
 
 Auth exercise status (only verified substeps below are complete):
-1. Opaque sessions: create/lookup/logout/fixed-expiry verified; separate browser
-   sessions, renewal and HTTP cookie delivery still pending.
-2. Password hashing/verification, salts, login failures and recovery flows.
+1. Opaque sessions: create/lookup/logout/fixed-expiry verified in the session
+   helper; HTTP cookie delivery and authenticated /me verified. Separate browser
+   session experiments, renewal, and HTTP logout remain pending.
+2. Password hashing/verification and salts verified; credential login successful
+   over HTTP. Request-model concepts learned. Further login failure checks and
+   recovery flows remain pending.
 3. Bearer/JWT: signing, trusted verification, expiry/issuer/audience checks.
 4. Access/refresh tokens: rotation, reuse detection, revocation and logout.
 5. Authorization: roles and per-record ownership, 401/403 behavior.
@@ -71,7 +117,8 @@ Auth exercise status (only verified substeps below are complete):
 10. Minimal protected HTTP endpoints and focused auth regression exercises,
     using libraries and fictional/local identities.
 
-Adapt order for prerequisites; items 2–10 remain planned, not completed exercises.
+Adapt order for prerequisites; item 2 is partially covered, and items 3–10 remain
+planned rather than completed exercises.
 JWT was introduced conceptually, but no JWT exercise has been completed. Sources
 consulted: OWASP authentication/session guidance and RFC 9700 for OAuth security.
 No code/dependencies changed or auth tests run while recording this plan.
