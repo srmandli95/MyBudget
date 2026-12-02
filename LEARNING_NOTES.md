@@ -986,6 +986,24 @@ Set-Cookie: session_id=example123; Path=/
 Cookie: session_id=example123
 ```
 
+### Why aren't Google's cookies sent to MyBudget?
+
+**The browser selects cookies that match the request's destination host/domain and other cookie rules; it does not send every stored cookie.** Without a Domain attribute, our session cookie is host-only. localhost and 127.0.0.1 are different cookie hosts, and separate browsers keep separate cookie stores even when the app is remotely hosted.
+
+### What do HttpOnly, SameSite=Lax, and Path=/ mean?
+
+| Setting | Direct answer |
+| --- | --- |
+| HttpOnly | Page JavaScript cannot directly read the cookie, but the browser still sends it and DevTools can inspect it |
+| SameSite=Lax | Allow same-site requests and eligible cross-site top-level safe navigations; generally exclude cross-site POST/background requests |
+| Path=/ | Match request paths throughout the cookie's host; this is not an authorization boundary |
+
+SameSite concerns the initiating site's context, not the number of browser tabs. Two tabs of the same browser profile can share cookies; another browser normally establishes its own session. HttpOnly is not HTTPS-only: Secure is the separate transport flag. [Cookie attributes](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Set-Cookie).
+
+### Can a copied cookie be used in another browser?
+
+**A copied, still-valid session ID can usually represent the same session in another client unless the application imposes additional restrictions.** Our server recognizes the ID, not the browser brand; manual copying is different from automatic browser sharing. This is why session identifiers are credentials: theft/replay can hijack a session, and server-side invalidation ends access for copies too.
+
 ### What is a server-side session?
 
 **A server-side session stores application context on the server and gives the client an identifier used to find it.** In the common login design discussed, the browser stores the session ID in a cookie and the server stores associated user/session information. The cookie and the session information are not the same thing; the identifier is not the user's password.
@@ -1039,6 +1057,30 @@ Cookie: session_id=example123
 
 **No: bearer describes presenting a credential through possession, while JWT is one possible structured token format.** A bearer token may instead be an opaque value that the server looks up. JWT internals are deferred; keep the delivery distinction clear before learning token formats.
 
+### Why store password hashes instead of passwords?
+
+**A salted password hash prevents a leaked password database from immediately revealing plaintext passwords.** Password-hashing algorithms such as Argon2 make guessing expensive in time and memory; weak passwords can still be guessed. Hashing does not protect a plaintext password already stolen elsewhere.
+
+### Is a password hash decrypted during login?
+
+**No: verification checks a candidate password using the stored salt/settings and compares the derived result; it does not recover the original password.** Hashing is not reversible encryption and has no decryption key. Forgotten passwords are reset rather than recovered from hashes.
+
+### Why does hashing the same password produce different strings?
+
+**Each operation uses a new random salt, preventing identical passwords from automatically sharing identical stored hashes.** Argon2's encoded hash includes its salt and algorithm settings. Use verify rather than generating a fresh hash and comparing strings.
+
+```python
+hasher = PasswordHash.recommended()  # pwdlib with Argon2 support
+stored_hash = hasher.hash(password)
+hasher.verify(password, stored_hash)  # True for the matching password
+```
+
+The maintained library handles hashing and verification; application code does not implement cryptography. [pwdlib guide](https://frankie567.github.io/pwdlib/guide/).
+
+### Does hashing protect a password while it crosses the network?
+
+**Password hashing protects stored representations; HTTPS/TLS protects the login request in transit.** In a typical real-world password login, the browser encrypts the request for transport and the legitimate server can access the submitted password after TLS decryption to verify its stored hash. Passwords should not be logged or stored in plaintext; TLS does not protect compromised endpoints or make a fake login site trustworthy. [OWASP transport guidance](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html#transmit-passwords-only-over-tls-or-other-strong-transport).
+
 ### What is HTTPS?
 
 **HTTPS is HTTP protected by TLS, providing encryption, integrity protection, and server authentication through certificate validation.** HTTP defines what the messages mean; TLS protects their transport. HTTPS does not replace application authentication or authorization.
@@ -1064,7 +1106,41 @@ This is a TCP-based example, not a claim that every HTTP version uses TCP. Your 
 
 ### What does a FastAPI route decorator do?
 
-**A decorator such as @app.get("/me") registers a function to handle a method/path combination.** A Request parameter exposes the incoming request, including cookies; a Response parameter lets the handler set outgoing cookies while returning data. Registration is not a function call for each incoming request made by the learner; server/framework code invokes the handler when a matching request arrives.
+**A decorator such as @app.get("/me") registers a function to handle a method/path combination.** The server/framework invokes the handler when a matching request arrives; the learner does not call it manually for every HTTP request.
+
+### Where do FastAPI's Request and Response parameters come from?
+
+**FastAPI supplies these objects based on the handler's annotations; ordinary Python does not create them automatically.** Request exposes incoming data such as request.cookies; the supplied Response configures outgoing metadata such as Set-Cookie. When the handler returns a dictionary, FastAPI combines its JSON body with that configured metadata into the final HTTP response; returning the supplied Response object is not required in this pattern.
+
+### Does every handler need a Response parameter?
+
+**No: FastAPI automatically creates an HTTP response from the handler's returned data.** A supplied Response parameter lets you customize cookies, headers, or status while returning data separately. Route settings and directly returned response objects are other ways to configure responses. [FastAPI response cookies](https://fastapi.tiangolo.com/advanced/response-cookies/).
+
+### What is a Pydantic request model?
+
+**A Pydantic request model is a BaseModel subclass describing and validating incoming body data at runtime.** It is not a standard-library dataclass; ordinary Python type hints alone do not perform this validation. FastAPI uses the model to validate the request before calling the handler. [FastAPI request bodies](https://fastapi.tiangolo.com/tutorial/body/).
+
+### What does credentials: LoginInput contain?
+
+**credentials is a LoginInput instance created from the request's JSON body, not the complete HTTP request.** Access its validated fields through attributes such as credentials.username. A separate Request object exposes request details such as headers, cookies, and the URL.
+
+### Does username: str reject an empty username?
+
+**No: it requires a string field, but an empty string is still a string.** Omitting the required field fails validation; supplying "" passes unless an explicit constraint rejects it. A minimum length of one rejects "" but still allows whitespace such as " ".
+
+```python
+from pydantic import BaseModel, Field
+
+class LoginInput(BaseModel):
+    username: str = Field(min_length=1)
+    password: str
+```
+
+[Pydantic string constraints](https://docs.pydantic.dev/latest/api/standard_library_types/#strings).
+
+### How do request validation and authentication differ?
+
+**Request validation checks the input's declared structure and constraints; authentication checks whether the credentials identify a valid user.** FastAPI normally returns 422 when request validation fails, before entering the handler. A structurally valid login can still fail authentication and receive 401; Pydantic does not check the user's password against stored credentials.
 
 Sources: [MDN HTTP overview](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview), [MDN Internet overview](https://developer.mozilla.org/en-US/docs/Learn_web_development/Howto/Web_mechanics/How_does_the_Internet_work).
 
