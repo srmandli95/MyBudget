@@ -1,12 +1,37 @@
 from fastapi import FastAPI, HTTPException, Request, Response
 from exercises.auth_sessions import create_session, get_user
+from pydantic import BaseModel
+from pwdlib import PasswordHash
+
+hasher = PasswordHash.recommended()
+
+users = {
+    "srikar": {
+        "id": 7,
+        "password": hasher.hash("learning-only-password"),
+    }
+}
+
+class LoginInput(BaseModel):
+    username: str
+    password: str
 
 
 app = FastAPI()
 
-@app.post("/demo-login")
-def demo_login(response: Response):
-    session_id = create_session(7, lifetime_seconds=300)
+@app.post("/login")
+def login(credentials: LoginInput, response: Response):
+    user = users.get(credentials.username)
+    if not user:
+        raise HTTPException(status_code=401, detail="Invalid username")
+
+    password_hash_val = user["password"]
+
+    if not hasher.verify(credentials.password, password_hash_val):
+        raise HTTPException(status_code=401, detail="Invalid password")
+
+
+    session_id = create_session(user["id"], lifetime_seconds=300)
     response.set_cookie(
         key="session_id",
         value=session_id,
