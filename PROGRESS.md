@@ -1,10 +1,25 @@
 # Progress
 
-Last updated: 2026-12-02.
+Last updated: 2026-12-03.
 
 ## Current milestone
 
-Latest checkpoint (2026-12-02): credential login and request/response concepts.
+Latest checkpoint (2026-12-03): HTTP logout implemented by the learner and
+verified through in-process ASGI requests. The handler reads the session cookie,
+checks the session, sends a cookie-deletion header, and calls logout(session_id)
+to remove the server record. Verified login 200 -> /me 200 -> logout 200 -> /me
+401; independently checked server record removal, matching Path=/ and Max-Age=0
+on the deletion header, and rejection of the old session ID when replayed.
+No live browser automation or full application suite was run for this review.
+Missing/invalid sessions currently make /logout return 401; the helper still
+uses del rather than the suggested tolerant pop. Do not block conceptual
+progress on changing that policy. The core session login/lookup/expiry/logout
+mechanisms are understood; this is not completion of all session hardening.
+Next active topic: bearer-token transport, then JWT signing and verification
+in a separate small auth exercise. Renewal/rotation, shared storage, CSRF/CORS,
+and the remaining auth plan remain pending; integrated development is deferred.
+
+Previous checkpoint (2026-12-02): credential login and request/response concepts.
 exercises/auth_cookies.py now accepts a LoginInput Pydantic body, looks up the
 fictional user, verifies the stored password hash, and creates the session only
 after successful authentication. Reviewed the saved implementation. A direct

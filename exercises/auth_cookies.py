@@ -1,5 +1,5 @@
 from fastapi import FastAPI, HTTPException, Request, Response
-from exercises.auth_sessions import create_session, get_user
+from exercises.auth_sessions import create_session, get_user, logout
 from pydantic import BaseModel
 from pwdlib import PasswordHash
 
@@ -55,6 +55,19 @@ def current_user(request: Request):
         raise HTTPException(status_code=401, detail="Session invalid or expired")
 
     return {"user_id": user_id}
+
+
+@app.post("/logout")
+def end_session(request: Request, response: Response):
+    session_id = request.cookies.get("session_id")
+
+    user_id = get_user(session_id)
+
+    if not user_id:
+        raise HTTPException(status_code=401, detail="Invalid Session")
+
+    response.delete_cookie(key="session_id", path="/")
+    _ = logout(session_id)
 
 
 
