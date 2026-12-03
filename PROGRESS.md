@@ -27,7 +27,15 @@ import. Record the concept as learned, not that constraint as independently
 verified in the saved handler. Do not overwrite learner exercise code.
 
 Next: HTTP logout in this isolated cookie/session exercise, demonstrating both
-server-side session invalidation and browser-cookie removal. Credential failure
+server-side session invalidation and browser-cookie removal. Exercise assigned:
+make the session helper's removal harmless for an unknown ID, then add a
+POST /logout route that reads session_id, invalidates it if supplied, and deletes
+the cookie with its matching Path=/. No logout endpoint is present or verified
+yet. Check login -> /me 200 -> logout -> /me 401 once the learner implements it.
+Learner understands server-side expiry enforcement and session-ID lookup across
+requests; cookie lifetime is a separate browser setting. Pydantic default
+conversion versus strict fields was also explained, without a new exercise.
+Credential failure
 branches have been reviewed but not independently exercised over HTTP in this
 checkpoint. Full application tests were not run for this documentation update.
 Sliding expiry/rotation, shared session storage, and browser security defenses
