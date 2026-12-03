@@ -4,7 +4,18 @@ Last updated: 2026-12-03.
 
 ## Current milestone
 
-Latest checkpoint (2026-12-03): HTTP logout implemented by the learner and
+Latest checkpoint (2026-12-03): bearer-header exercise verified after the learner
+added scheme parsing. Focused in-process ASGI checks passed: valid Bearer -> 200
+user_id 7; missing header, unknown token, wrong scheme, and missing token -> 401.
+The route reads Authorization and uses the existing server-side session lookup;
+this is an opaque bearer credential, not a JWT or stateless authentication.
+Core transport exercise complete. Next active topic: JWT structure, signing,
+and trusted verification using a maintained library, one small exercise at a
+time. Swagger HTTPBearer/Depends was mentioned as UI support but not taught or
+implemented; curl versus browser and cookie versus Authorization delivery were
+explained. No full suite run, live HTTP test, commit, or push in this review.
+
+Previous checkpoint (2026-12-03): HTTP logout implemented by the learner and
 verified through in-process ASGI requests. The handler reads the session cookie,
 checks the session, sends a cookie-deletion header, and calls logout(session_id)
 to remove the server record. Verified login 200 -> /me 200 -> logout 200 -> /me
@@ -15,14 +26,28 @@ Missing/invalid sessions currently make /logout return 401; the helper still
 uses del rather than the suggested tolerant pop. Do not block conceptual
 progress on changing that policy. The core session login/lookup/expiry/logout
 mechanisms are understood; this is not completion of all session hardening.
-Next active topic: bearer-token transport. Add GET /bearer-me to the existing
-auth exercise, read Authorization: Bearer <session_id>, and use the existing
-get_user lookup. Reuse a session from /login and manually supply its ID in the
-header to isolate credential transport from token format. This route must not
-fall back to cookies. Exercise assigned, not implemented or verified yet; no
-bearer/JWT exercise file currently exists. JWT signing/verification follows.
+Current active topic: bearer-token transport. GET /bearer-me uses the existing
+session store, with the ID supplied in Authorization rather than cookies. This
+isolates credential transport from token format. The review below records the
+remaining rejection checks; no JWT exercise has been implemented yet.
+JWT signing/verification follows.
 Renewal/rotation, shared storage, CSRF/CORS,
 and the remaining auth plan remain pending; integrated development is deferred.
+
+Bearer review (2026-12-03): learner added /bearer-me in auth_cookies.py.
+Focused in-process ASGI requests confirmed valid Bearer -> 200 user_id 7, but
+missing header -> 500 AttributeError, unknown token -> 200 user_id null, and
+Basic with a valid session ID -> 200 user_id 7. Handler currently takes the last
+space-separated word without checking the scheme or lookup result. Next action:
+learner adds rejection of missing/malformed Bearer headers and unknown/expired
+sessions with 401. Successful transport demonstrated, authentication rejection
+not yet correct. No full suite run or exercise code changed by the mentor.
+
+Bearer follow-up: learner added missing-header and failed-lookup checks.
+Rerun confirmed valid Bearer -> 200, missing header -> 401, unknown token -> 401.
+Basic with a valid session ID still returns 200: the scheme check is missing.
+Next single change: parse scheme/token separately and reject a non-Bearer scheme
+or empty token before lookup. Do not mark the bearer exercise complete yet.
 
 Previous checkpoint (2026-12-02): credential login and request/response concepts.
 exercises/auth_cookies.py now accepts a LoginInput Pydantic body, looks up the

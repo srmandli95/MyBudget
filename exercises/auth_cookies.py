@@ -56,6 +56,23 @@ def current_user(request: Request):
 
     return {"user_id": user_id}
 
+@app.get("/bearer-me")
+def bearer_user(request: Request):
+    authorization = request.headers.get("Authorization")
+    if not authorization:
+        raise HTTPException(status_code=401, detail="missing header")
+        
+    scheme, separator, token = authorization.partition(" ")
+
+    if scheme.lower() != "bearer" or not token:
+        raise HTTPException(status_code=401, detail="Expected Bearer token")
+    user_id = get_user(token)
+
+    if not user_id:
+        raise HTTPException(status_code=401, detail="unknown token")
+
+    return {"user_id": user_id}
+
 
 @app.post("/logout")
 def end_session(request: Request, response: Response):

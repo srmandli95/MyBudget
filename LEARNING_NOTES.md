@@ -1042,7 +1042,7 @@ SameSite concerns the initiating site's context, not the number of browser tabs.
 
 ### How do cookie delivery and a bearer header differ?
 
-**Cookies are normally attached by the browser automatically; an Authorization bearer header is normally attached explicitly by client application code.** Both carry values the server validates. A token can be stored in a cookie, so cookies and tokens are not opposing categories.
+**Cookies are normally attached by the browser automatically; an Authorization bearer header is normally attached explicitly by client application code.** Both travel in HTTP headers and carry values the server validates. Moving a session ID from Cookie to Authorization changes its delivery, not the server-side session lookup; a token can also be stored in a cookie.
 
 | Delivery | Example request header | Who normally attaches it? |
 | --- | --- | --- |
