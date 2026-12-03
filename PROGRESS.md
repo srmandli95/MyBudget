@@ -15,8 +15,13 @@ Missing/invalid sessions currently make /logout return 401; the helper still
 uses del rather than the suggested tolerant pop. Do not block conceptual
 progress on changing that policy. The core session login/lookup/expiry/logout
 mechanisms are understood; this is not completion of all session hardening.
-Next active topic: bearer-token transport, then JWT signing and verification
-in a separate small auth exercise. Renewal/rotation, shared storage, CSRF/CORS,
+Next active topic: bearer-token transport. Add GET /bearer-me to the existing
+auth exercise, read Authorization: Bearer <session_id>, and use the existing
+get_user lookup. Reuse a session from /login and manually supply its ID in the
+header to isolate credential transport from token format. This route must not
+fall back to cookies. Exercise assigned, not implemented or verified yet; no
+bearer/JWT exercise file currently exists. JWT signing/verification follows.
+Renewal/rotation, shared storage, CSRF/CORS,
 and the remaining auth plan remain pending; integrated development is deferred.
 
 Previous checkpoint (2026-12-02): credential login and request/response concepts.
