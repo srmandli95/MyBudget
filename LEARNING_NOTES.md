@@ -1053,9 +1053,38 @@ SameSite concerns the initiating site's context, not the number of browser tabs.
 
 **Cookie sessions commonly suit an application's own browser website; bearer headers commonly suit mobile apps, CLI tools, or external API clients.** This is a design guideline, not a restriction: browser applications can use bearer headers too. Both need HTTPS and server-side checks; cookie auto-sending requires CSRF defenses, while JavaScript-readable browser tokens can be exposed to injected scripts. [OWASP session guidance](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html), [API guidance](https://cheatsheetseries.owasp.org/cheatsheets/REST_Security_Cheat_Sheet.html).
 
+### When should you choose server-side sessions versus self-contained JWTs?
+
+**Server-side sessions suit centralized login state and immediate invalidation; self-contained JWTs suit services that need to verify claims without a shared session lookup on every request.** A browser application you control can start with an opaque session ID in a cookie, while mobile/API clients commonly present bearer tokens that may be opaque or JWTs. A JWT checked only by signature and claims can remain usable until expiry after logout unless you add revocation; JWTs are not automatically the better choice for a larger application. [OWASP session guidance](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html), [JWT guidance](https://cheatsheetseries.owasp.org/cheatsheets/REST_Security_Cheat_Sheet.html#jwt).
+
 ### Is every bearer token a JWT?
 
-**No: bearer describes presenting a credential through possession, while JWT is one possible structured token format.** A bearer token may instead be an opaque value that the server looks up. JWT internals are deferred; keep the delivery distinction clear before learning token formats.
+**No: bearer describes presenting a credential through possession, while JWT is one possible structured token format.** A bearer token may instead be an opaque value that the server looks up. Token delivery and token format are separate choices.
+
+### What does a signed JWT contain?
+
+**A commonly used signed JWT contains three encoded parts: header.payload.signature.** The header describes the algorithm/type; the payload carries claims such as sub (subject) and exp (expiry). PyJWT creates the header from the encode settings; the payload is readable, not encrypted by signing. [JWT specification](https://www.rfc-editor.org/rfc/rfc7519.html).
+
+### Is the JWT secret key the signature?
+
+**No: the secret key is an input used to calculate the signature, while the signature is included in the token.** With HS256, the same server-held key signs and verifies tokens; it is not included in the JWT or sent to the client. Anyone who obtains that key can forge HS256 tokens.
+
+### How does HS256 verification detect a changed payload?
+
+**The verifier calculates the expected HMAC using the received encoded header.payload and its trusted secret key, then securely compares it with the token's signature.** Anyone can decode and edit the Base64url payload, but retaining the old signature after changing claims causes verification to fail. PyJWT's jwt.decode(token, key, algorithms=["HS256"]) verifies the signature and checks exp when present; a valid signature alone does not prove a token is unexpired or intended for this application. [HS256 verification](https://www.rfc-editor.org/rfc/rfc7518.html#section-3.2), [PyJWT usage](https://pyjwt.readthedocs.io/en/stable/usage.html).
+
+### Who checks JWT expiry, and is exp mandatory?
+
+**The server enforces expiry; exp is optional in the JWT standard but should normally be required for authentication access tokens.** PyJWT's default jwt.decode checks exp when present and raises ExpiredSignatureError when expired; requiring its presence is a separate setting. Checks happen during verification, not through a background timer deleting the token, and a client-side expiry check does not replace server enforcement. [JWT expiry claim](https://www.rfc-editor.org/rfc/rfc7519.html#section-4.1.4), [PyJWT required claims](https://pyjwt.readthedocs.io/en/stable/usage.html#requiring-presence-of-claims).
+
+```python
+jwt.decode(
+    token,
+    secret_key,
+    algorithms=["HS256"],
+    options={"require": ["exp"]},
+)
+```
 
 ### Why store password hashes instead of passwords?
 
@@ -1102,7 +1131,11 @@ This is a TCP-based example, not a claim that every HTTP version uses TCP. Your 
 
 ### How do the HTTP server and FastAPI fit together?
 
-**Server software such as Uvicorn receives HTTP traffic and passes requests to the FastAPI application, which routes them to handlers.** Application code performs the requested operation, and the server sends the resulting HTTP response. Calculation and storage functions can remain independent of HTTP.
+**FastAPI is a web framework; Uvicorn is an ASGI web server program that receives HTTP traffic and runs the application.** FastAPI selects a handler, validates its inputs, and prepares its response; Uvicorn sends the HTTP response to the client. In uvicorn exercises.auth_cookies:app, the module is exercises.auth_cookies and app is its FastAPI application object. [FastAPI server documentation](https://fastapi.tiangolo.com/deployment/manually/).
+
+### How do curl, a browser, and Swagger differ?
+
+**curl and browsers are HTTP clients; Swagger UI is a browser interface for constructing API requests.** curl runs in a terminal and lets you specify headers explicitly with -H; browsers additionally render pages, execute JavaScript, and manage cookies. The same API can receive equivalent requests from any of them.
 
 ### What does a FastAPI route decorator do?
 
@@ -1119,6 +1152,10 @@ This is a TCP-based example, not a claim that every HTTP version uses TCP. Your 
 ### What is a Pydantic request model?
 
 **A Pydantic request model is a BaseModel subclass describing and validating incoming body data at runtime.** It is not a standard-library dataclass; ordinary Python type hints alone do not perform this validation. FastAPI uses the model to validate the request before calling the handler. [FastAPI request bodies](https://fastapi.tiangolo.com/tutorial/body/).
+
+### Does Pydantic enforce exact input types by default?
+
+**Pydantic validates types at runtime but normally permits supported conversions, such as the string "25" becoming an integer for an int field.** A field such as age: int = Field(strict=True) restricts conversion and rejects that string input. Strict behavior depends on the type and input mode; it does not mean every type rejects all JSON representations. [Pydantic strict mode](https://docs.pydantic.dev/latest/concepts/strict_mode/).
 
 ### What does credentials: LoginInput contain?
 

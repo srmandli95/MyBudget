@@ -1,10 +1,29 @@
 # Progress
 
-Last updated: 2026-12-03.
+Last updated: 2026-12-05.
 
 ## Current milestone
 
-Latest checkpoint (2026-12-03): bearer-header exercise verified after the learner
+Latest checkpoint (2026-12-05): recorded the conceptual comparison of cookie
+versus Authorization delivery and server-side sessions versus self-contained
+JWT validation. Discussed browser websites, mobile/CLI/API clients, multi-service
+verification, and immediate logout versus JWT revocation. An opaque cookie
+session is an initial design preference for MyBudget's own website, not a final
+implementation decision or a rule that browsers require cookies. Revisit the
+choice with concrete application requirements during the backend build pass.
+
+Expiry experiment now independently verified: the saved jwt_basics.py uses
+datetime.now(UTC) - timedelta(minutes=1); running it via runpy with stdout
+captured raised ExpiredSignatureError as expected. Explained that PyJWT checks
+expiry during server-side decode, the standard makes exp optional, and
+options={"require": ["exp"]} requires its presence. Required-claim rejection
+has been explained but not separately exercised. No full suite run or exercise
+code changes for this notes update.
+Next active topic: JWT issuer and audience claims, explaining who issued a
+token and which API may accept it. Asymmetric keys and refresh flows follow;
+integrated application development remains deferred.
+
+Previous checkpoint (2026-12-03): bearer-header exercise verified after the learner
 added scheme parsing. Focused in-process ASGI checks passed: valid Bearer -> 200
 user_id 7; missing header, unknown token, wrong scheme, and missing token -> 401.
 The route reads Authorization and uses the existing server-side session lookup;
@@ -14,6 +33,23 @@ and trusted verification using a maintained library, one small exercise at a
 time. Swagger HTTPBearer/Depends was mentioned as UI support but not taught or
 implemented; curl versus browser and cookie versus Authorization delivery were
 explained. No full suite run, live HTTP test, commit, or push in this review.
+
+Current JWT exercise (2026-12-05): PyJWT is declared in the dev group and importing
+it from .venv reports version 2.15.1. Learner created exercises/jwt_basics.py:
+random local secret, sub="7", five-minute exp, HS256 encode and verified decode
+with algorithms=["HS256"]. Executed via runpy with stdout captured to avoid
+printing the script's key/token; assertions confirmed three parts and subject 7.
+Explained library-generated header, secret key versus signature, same-key HS256
+verification, and readable claims versus detectable tampering. Learner completed
+exercises/test_jwt_tampering.py: verifies the original sub="7" token, changes its
+claim to "99", Base64url-encodes the modified JSON, retains the original signature,
+and expects jwt.InvalidSignatureError using the original key. Mentor ran
+uv run --locked python -m pytest exercises/test_jwt_tampering.py -v: 1 passed.
+Only that focused test was run. JWT structure, HS256 signing/verification and
+payload tampering are demonstrated; this does not complete JWT validation.
+Subsequent expiry verification is recorded in the latest checkpoint above.
+Issuer/audience checks and asymmetric keys remain pending.
+Keep HTTP integration and refresh flows separate.
 
 Previous checkpoint (2026-12-03): HTTP logout implemented by the learner and
 verified through in-process ASGI requests. The handler reads the session cookie,
