@@ -1,8 +1,18 @@
 # Progress
 
-Last updated: 2026-12-05.
+Last updated: 2026-12-07.
 
 ## Current milestone
+
+Current issuer/audience checkpoint (2026-12-07): learner reports trying both
+audiences and asks whether this is another auth type. Explained that iss/aud
+checks are part of JWT validation: a validly signed token can still be from the
+wrong issuer or intended for another API. Merely adding claims is insufficient;
+the verifier must enforce trusted expected values. Inspected jwt_basics.py:
+the saved aud value lacks its closing quote, and decode expects "other-api".
+No issuer/audience run was independently verified; learner should fix the quote
+before checking the audience mismatch result. Do not treat a syntax failure as
+successful audience rejection. Next after this lesson: asymmetric signing keys.
 
 Latest checkpoint (2026-12-05): recorded the conceptual comparison of cookie
 versus Authorization delivery and server-side sessions versus self-contained
@@ -20,7 +30,12 @@ options={"require": ["exp"]} requires its presence. Required-claim rejection
 has been explained but not separately exercised. No full suite run or exercise
 code changes for this notes update.
 Next active topic: JWT issuer and audience claims, explaining who issued a
-token and which API may accept it. Asymmetric keys and refresh flows follow;
+token and which API may accept it. Exercise assigned: in jwt_basics.py restore
+future expiry, add iss="mybudget-auth" and aud="mybudget-api", and decode using
+those explicit expected values plus required exp/iss/aud. First observe success,
+then change only the expected audience to "other-api" and observe rejection.
+Current saved script still demonstrates past expiry; issuer/audience work is not
+implemented or verified yet. Asymmetric keys and refresh flows follow;
 integrated application development remains deferred.
 
 Previous checkpoint (2026-12-03): bearer-header exercise verified after the learner
