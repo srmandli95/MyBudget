@@ -15,16 +15,20 @@ and distribution are not implemented. pyjwt[crypto]>=2.15.1 is declared; imports
 previously confirmed PyJWT 2.15.1 and cryptography 51.0.1. No full suite run or
 exercise code changes in this review. Issuer/audience syntax issue below remains
 pending, not completed.
-Next active topic: trusted public-key distribution with JWKS and key IDs.
-Introduced JWK (one JSON key), JWKS (a set), and kid (selection label). Explain
-the API obtains keys from a configured trusted issuer/source, not an arbitrary
-URL supplied by a token, and still verifies the signature after selecting a key.
-First exercise assigned: exercises/jwt_jwks.py based on the RSA exercise,
-convert only public_key with RSAAlgorithm.to_jwk(as_dict=True), attach
-kid="budget-key-1", put it under {"keys": [...]}, and print the public JSON.
-No JWKS exercise, HTTP endpoint, fetch, selection or rotation verified yet.
-Follow with key selection and verification, then later rotation/refresh flows.
-Keep integrated application development deferred.
+
+JWKS checkpoint (2026-12-08): learner created exercises/jwt_jwks.py, generating
+an RSA key pair, converting public_key to a JWK, assigning kid="budget-key-1",
+and printing {"keys": [public_jwk]} as JSON. Ran via runpy with stdout captured;
+confirmed one public RSA JWK with n/e/kid and no private d component. Reconstructed
+it with PyJWK.from_dict and confirmed its public numbers match the original.
+Recorded JWK versus JWKS, same key in a different representation, and kid as a
+selection label rather than authentication. No HTTP publication/fetch performed.
+Next active exercise: extend jwt_jwks.py with a future-expiry RS256 token carrying
+headers={"kid": "budget-key-1"}; read its unverified kid only to select from the
+trusted local JWKS via PyJWKSet.from_dict(jwks)[kid].key, then jwt.decode with that
+selected key and fixed RS256. Expected verified subject 7. Selection/signature
+flow is assigned, not yet implemented or verified. Rotation and refresh flows
+follow; integrated application development remains deferred.
 
 Current issuer/audience checkpoint (2026-12-07): learner reports trying both
 audiences and asks whether this is another auth type. Explained that iss/aud

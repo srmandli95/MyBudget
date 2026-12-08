@@ -1073,6 +1073,14 @@ SameSite concerns the initiating site's context, not the number of browser tabs.
 
 **HS256 uses the same secret for signing and verification; RS256 signs with a private key and verifies with its matching public key.** A service holding an HS256 secret can also create tokens, while a service holding only the RSA public key can verify but cannot sign them. The issuer keeps the private key, and APIs must obtain a trusted copy of its public key; signing still does not encrypt claims. [PyJWT signing examples](https://pyjwt.readthedocs.io/en/stable/usage.html).
 
+### What are JWK and JWKS?
+
+**A JWK represents one cryptographic key as JSON; a JWKS contains a keys list holding one or more JWKs.** For signature verification, an issuer can publish its public keys in this format so other services can reconstruct usable key objects. Converting a public-key object to JWK changes its representation, not the underlying key, and does not include its private counterpart. [JWK specification](https://www.rfc-editor.org/rfc/rfc7517.html).
+
+### What does kid mean in a JWT header?
+
+**kid means key ID: a label used to select a matching key from a trusted key set.** It is not the key, a user identifier, or proof of authenticity; the selected key must still verify the signature. An API uses keys from a configured trusted source rather than trusting a key or arbitrary key URL supplied by the token. [Key selection and retrieval](https://pyjwt.readthedocs.io/en/stable/usage.html#retrieve-rsa-signing-keys-from-a-jwks-endpoint).
+
 ### Why validate JWT issuer and audience?
 
 **iss identifies the issuer; aud identifies the intended recipient, so the verifier must check that a token belongs in its application context.** Compare them with trusted expected values in addition to verifying the signature and expiry; adding the fields alone does not enforce them. Separate keys can isolate APIs, but audience explicitly distinguishes intended recipients when several applications trust an issuer's signing key. [JWT validation guidance](https://www.rfc-editor.org/rfc/rfc8725.html#section-3.9).
