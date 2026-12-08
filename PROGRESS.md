@@ -1,17 +1,23 @@
 # Progress
 
-Last updated: 2026-12-07.
+Last updated: 2026-12-08.
 
 ## Current milestone
 
-Current active topic (2026-12-07): asymmetric JWT signing, using RS256 to separate
-token creation (private key) from verification (public key). Explain why an
-HS256 verifier holding the shared secret can also create tokens, while a
-public-key-only verifier cannot sign RS256 tokens. First learner step:
-uv add --dev "pyjwt[crypto]". Inspected pyproject: plain PyJWT 2.15.1 is installed,
-cryptography is absent, and no asymmetric exercise exists. Installation and
-RS256 exercise remain unverified; follow with one local key-pair/sign/verify
-experiment. Issuer/audience syntax issue below remains pending, not completed.
+Latest checkpoint (2026-12-08): asymmetric JWT exercise reviewed and verified.
+Learner wrote exercises/jwt_asymmetric.py with a library-generated 2048-bit RSA
+private key, matching public_key(), sub="7" and future exp, RS256 encode using
+private_key and verified decode using public_key with algorithms=["RS256"].
+Ran uv run --locked python -m exercises.jwt_asymmetric: exit 0, printed 7.
+Core private-key signing/public-key verification mechanism demonstrated. Keys
+are generated per run for this isolated experiment; persistent key management
+and distribution are not implemented. pyjwt[crypto]>=2.15.1 is declared; imports
+previously confirmed PyJWT 2.15.1 and cryptography 51.0.1. No full suite run or
+exercise code changes in this review. Issuer/audience syntax issue below remains
+pending, not completed.
+Next active topic: how an API obtains a trusted public key; introduce JWKS and
+key IDs before later key rotation and refresh/revocation flows. Keep integrated
+application development deferred.
 
 Current issuer/audience checkpoint (2026-12-07): learner reports trying both
 audiences and asks whether this is another auth type. Explained that iss/aud

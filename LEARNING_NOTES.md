@@ -1069,6 +1069,14 @@ SameSite concerns the initiating site's context, not the number of browser tabs.
 
 **No: the secret key is an input used to calculate the signature, while the signature is included in the token.** With HS256, the same server-held key signs and verifies tokens; it is not included in the JWT or sent to the client. Anyone who obtains that key can forge HS256 tokens.
 
+### How do HS256 and RS256 differ?
+
+**HS256 uses the same secret for signing and verification; RS256 signs with a private key and verifies with its matching public key.** A service holding an HS256 secret can also create tokens, while a service holding only the RSA public key can verify but cannot sign them. The issuer keeps the private key, and APIs must obtain a trusted copy of its public key; signing still does not encrypt claims. [PyJWT signing examples](https://pyjwt.readthedocs.io/en/stable/usage.html).
+
+### Why validate JWT issuer and audience?
+
+**iss identifies the issuer; aud identifies the intended recipient, so the verifier must check that a token belongs in its application context.** Compare them with trusted expected values in addition to verifying the signature and expiry; adding the fields alone does not enforce them. Separate keys can isolate APIs, but audience explicitly distinguishes intended recipients when several applications trust an issuer's signing key. [JWT validation guidance](https://www.rfc-editor.org/rfc/rfc8725.html#section-3.9).
+
 ### How does HS256 verification detect a changed payload?
 
 **The verifier calculates the expected HMAC using the received encoded header.payload and its trusted secret key, then securely compares it with the token's signature.** Anyone can decode and edit the Base64url payload, but retaining the old signature after changing claims causes verification to fail. PyJWT's jwt.decode(token, key, algorithms=["HS256"]) verifies the signature and checks exp when present; a valid signature alone does not prove a token is unexpired or intended for this application. [HS256 verification](https://www.rfc-editor.org/rfc/rfc7518.html#section-3.2), [PyJWT usage](https://pyjwt.readthedocs.io/en/stable/usage.html).
