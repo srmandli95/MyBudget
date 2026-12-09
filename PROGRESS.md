@@ -4,6 +4,17 @@ Last updated: 2026-12-09.
 
 ## Current milestone
 
+Current concept (2026-12-09): refresh-token reuse detection and family revocation.
+Explain a family as one login's refresh chain R1 -> R2 -> R3. Basic deletion
+rejects R1 but forgets that it was previously valid; reuse detection retains a
+used-token record and its family relationship. Presenting spent R1 revokes that
+family's active refresh credential, including R2, because the server cannot tell
+which presenter is legitimate. This stops further renewal; already-issued
+self-contained access JWTs may remain valid until expiry absent another check.
+No reuse-detection implementation or scaffold exists yet. Next focused experiment
+will demonstrate R1 accepted once, R1 replay rejected, and R2 rejected after family
+revocation. Keep familiar store plumbing supplied/reused rather than drilling it.
+
 Latest checkpoint (2026-12-09): learner implemented renew_access_token in
 exercises/auth_refresh.py, validating the refresh credential before issuing and
 returning new access for the returned user ID. Ran
