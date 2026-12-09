@@ -1,8 +1,58 @@
 # Progress
 
-Last updated: 2026-12-08.
+Last updated: 2026-12-09.
 
 ## Current milestone
+
+Latest checkpoint (2026-12-09): learner implemented renew_access_token in
+exercises/auth_refresh.py, validating the refresh credential before issuing and
+returning new access for the returned user ID. Ran
+uv run --locked python -m exercises.auth_refresh: exit 0; output was
+"Original access token: expired", "New access token accepted for user: 7",
+and "Original access token: still expired". The local renewal exchange is now
+demonstrated; it is not a complete OAuth or production authentication system.
+One review correction remains: the added if not access_token block attempts to
+raise a string. That branch did not run; suggest removing it, since the issuer
+returns a token or raises an exception itself. Do not turn this into a further
+validation drill or block the next auth mechanism on it. No full test suite run.
+Learner acknowledged the review and requested recording. Updated existing
+revision answers for renewal without resubmitting a password and raising an
+exception class/instance rather than a string. On this recording-only review,
+the saved unnecessary raise-string branch remains; no exercise code changed or
+additional tests run.
+Next active topic: refresh-token rotation, then reuse detection/revocation,
+distinguishing refresh replacement from the signing-key rotation already discussed.
+
+Previous exercise setup (2026-12-08): access-token renewal with a refresh token.
+Introduce two credentials: short-lived access token for API calls, and a separate
+refresh credential accepted by the issuer's renewal endpoint. Renewal validates
+the still-valid refresh credential and issues a new JWT; it does not extend or
+repair the expired JWT, and PyJWT does not perform renewal automatically.
+Use five-minute access/seven-day refresh lifetimes only as an illustrative
+example, not an application policy decision. Next hands-on experiment: expired
+access rejected, valid refresh obtains fresh access without another password
+submission, new access accepted. Provided exercises/auth_refresh.py starter with
+HS256 access-token issuance, opaque refresh-token creation, server-side refresh
+lookup/expiry validation, and a guarded main demonstration. Learner implements
+only renew_access_token: validate refresh via get_refresh_user, then issue and
+return fresh access for that user. Setup uses example lifetimes of 300 seconds
+for access and 3600 for refresh; the demonstration's original access is already
+expired to avoid waiting. Focused helper checks verified valid token creation,
+JWT decode, refresh lookup and expiry rejection. Renewal was a learner TODO at
+setup time; its subsequent verified completion is recorded above. No full suite
+run or OAuth implementation. Refresh-token rotation/reuse detection and revocation
+follow separately.
+
+Latest pacing clarification (2026-12-08): learner explicitly declines the
+dictionary-based kid selection drill as familiar material. Skip it; do not
+reassign it or require it before advancing. The lookup concept is understood,
+but end-to-end JWKS selection/verification was not implemented or independently
+verified. Explain planned signing-key rotation conceptually (publish new public
+key, issue new tokens with new private key, retain old public key while old
+tokens remain valid, then retire it). Do not turn this into another key-list or
+dictionary exercise. Next hands-on auth mechanism after that: access/refresh
+token renewal, one small flow at a time. Continue to track unbuilt HTTP key
+retrieval and integrated application work separately.
 
 Latest checkpoint (2026-12-08): asymmetric JWT exercise reviewed and verified.
 Learner wrote exercises/jwt_asymmetric.py with a library-generated 2048-bit RSA
@@ -23,12 +73,11 @@ confirmed one public RSA JWK with n/e/kid and no private d component. Reconstruc
 it with PyJWK.from_dict and confirmed its public numbers match the original.
 Recorded JWK versus JWKS, same key in a different representation, and kid as a
 selection label rather than authentication. No HTTP publication/fetch performed.
-Next active exercise: extend jwt_jwks.py with a future-expiry RS256 token carrying
-headers={"kid": "budget-key-1"}; read its unverified kid only to select from the
-trusted local JWKS via PyJWKSet.from_dict(jwks)[kid].key, then jwt.decode with that
-selected key and fixed RS256. Expected verified subject 7. Selection/signature
-flow is assigned, not yet implemented or verified. Rotation and refresh flows
-follow; integrated application development remains deferred.
+Originally assigned extension: add a token's kid and select from trusted local
+JWKS before verified decode. Learner explicitly chose to skip this familiar
+dictionary lookup drill, as recorded above; no selection/signature run is claimed.
+Rotation is a conceptual lesson, followed by access/refresh renewal practice;
+integrated application development remains deferred.
 
 Current issuer/audience checkpoint (2026-12-07): learner reports trying both
 audiences and asks whether this is another auth type. Explained that iss/aud

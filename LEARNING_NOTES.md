@@ -436,7 +436,7 @@ Removing these field declarations means the generated initializer no longer acce
 
 ### What is raising versus handling an exception?
 
-**Raising signals failure and interrupts normal execution; handling catches a matching failure with `except`.** Execution does not resume at the failed statement. Model validation may raise an error; a CLI or caller decides how to report it.
+**Raising signals failure and interrupts normal execution; handling catches a matching failure with `except`.** Raise an exception class or instance, such as `raise RuntimeError("Token creation failed")`, not a string. Execution does not resume at the failed statement; a model or helper may raise while its caller decides how to report the failure.
 
 | Exception | Typical meaning |
 | --- | --- |
@@ -1038,7 +1038,7 @@ SameSite concerns the initiating site's context, not the number of browser tabs.
 
 ### What is an access token versus a refresh token?
 
-**An access token authorizes API access; a refresh token can obtain a new access token under the server's policy.** An expired access token may be replaced if a separate refresh token remains valid; an expired or revoked refresh credential normally requires reauthentication absent another accepted credential. A session cookie is not automatically a refresh token, and detailed refresh flows are a later topic.
+**An access token authorizes API access; a refresh token is a separate credential used to obtain new access under the issuer's policy.** The client submits a still-valid refresh credential instead of another password submission to the renewal service, which issues a new access token rather than extending the expired one; PyJWT does not perform that exchange automatically. An expired/revoked refresh token prevents renewal and normally requires reauthentication, but does not by itself invalidate an existing unexpired access token. [Refresh-token flow](https://www.rfc-editor.org/rfc/rfc6749.html#section-1.5).
 
 ### How do cookie delivery and a bearer header differ?
 
@@ -1080,6 +1080,10 @@ SameSite concerns the initiating site's context, not the number of browser tabs.
 ### What does kid mean in a JWT header?
 
 **kid means key ID: a label used to select a matching key from a trusted key set.** It is not the key, a user identifier, or proof of authenticity; the selected key must still verify the signature. An API uses keys from a configured trusted source rather than trusting a key or arbitrary key URL supplied by the token. [Key selection and retrieval](https://pyjwt.readthedocs.io/en/stable/usage.html#retrieve-rsa-signing-keys-from-a-jwks-endpoint).
+
+### How does planned signing-key rotation preserve existing tokens?
+
+**Publish the new public key before signing new tokens with its private counterpart, while retaining the old public key for still-valid old tokens.** During the overlap, kid selects between the published keys; retire the old verification key after the tokens using it expire, accounting for accepted clock skew. Rotation changes the signing key for future tokens, not existing tokens or their expiry; compromise response may require immediate invalidation instead. [Signing-key rotation](https://openid.net/specs/openid-connect-core-1_0.html#RotateSigKeys).
 
 ### Why validate JWT issuer and audience?
 
