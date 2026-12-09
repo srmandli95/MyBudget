@@ -20,8 +20,30 @@ revision answers for renewal without resubmitting a password and raising an
 exception class/instance rather than a string. On this recording-only review,
 the saved unnecessary raise-string branch remains; no exercise code changed or
 additional tests run.
-Next active topic: refresh-token rotation, then reuse detection/revocation,
-distinguishing refresh replacement from the signing-key rotation already discussed.
+Refresh-token rotation is now verified in the follow-up below. Next active
+topic: reuse detection and revocation of related refresh credentials, distinguishing
+that response from simply rejecting an unknown/removed token.
+
+Rotation exercise introduced (2026-12-09): successful renewal returns both new
+access and a replacement refresh token, invalidating the presented refresh
+credential. Learner adds rotate_refresh_token(refresh_token) -> tuple[str, str]
+to auth_refresh.py using existing helpers: validate first, issue access/create
+replacement, remove old refresh entry, return access/replacement. Keep the
+existing renewal demonstration. Focused check: original R1 replaced by R2,
+R1 rejected, R2 identifies User 7. Review (2026-12-09): learner implemented the
+function but omitted invalidation of the presented token. Ran the existing main
+and called rotation directly with focused checks: new JWT and replacement
+refresh are valid for User 7, but the original refresh is still accepted. The
+check exited 1 for that failure. main still runs only the renewal demonstration.
+Follow-up (2026-12-09): learner added deletion after replacement creation. Ran
+a focused check via uv run --locked python: new JWT verifies for User 7,
+attempting rotation with the old token raises ValueError, and the replacement
+still identifies User 7. Exit 0. Basic sequential rotation is complete; no full
+suite run or HTTP rotation endpoint. Reusing a retired token is currently just
+an invalid-token failure, not token-family reuse detection/revocation. This models
+sequential single-use rotation only; token-family reuse detection, absolute
+session lifetime, atomic consumption and concurrent refresh handling remain
+separate pending topics, not prerequisites or repeated validation drills.
 
 Previous exercise setup (2026-12-08): access-token renewal with a refresh token.
 Introduce two credentials: short-lived access token for API calls, and a separate
@@ -281,26 +303,36 @@ Keep integrated app development deferred.
 
 Auth exercise status (only verified substeps below are complete):
 1. Opaque sessions: create/lookup/logout/fixed-expiry verified in the session
-   helper; HTTP cookie delivery and authenticated /me verified. Separate browser
-   session experiments, renewal, and HTTP logout remain pending.
+   helper; HTTP cookie delivery, authenticated /me and HTTP logout verified.
+   Multi-browser experiments and sliding renewal remain deferred.
 2. Password hashing/verification and salts verified; credential login successful
    over HTTP. Request-model concepts learned. Further login failure checks and
    recovery flows remain pending.
-3. Bearer/JWT: signing, trusted verification, expiry/issuer/audience checks.
-4. Access/refresh tokens: rotation, reuse detection, revocation and logout.
+3. Bearer/JWT: bearer header accepted/rejected as expected; HS256 and RS256
+   signing/verification, expiry rejection and tampering demonstrated. Issuer and
+   audience explained, with an unresolved saved-script syntax issue. Public JWK
+   conversion verified; familiar kid lookup drill intentionally skipped. Planned
+   signing-key rotation explained; HTTP JWKS retrieval remains deferred.
+4. Access/refresh tokens: renewal verified; refresh-token rotation assigned;
+   reuse detection, revocation and refresh logout remain pending.
 5. Authorization: roles and per-record ownership, 401/403 behavior.
-6. Browser protections: cookie attributes, CSRF, CORS, script-exposure distinctions.
+6. Browser protections: basic cookie attributes explained; CSRF, CORS, and deeper
+   script-exposure/storage comparisons remain pending.
 7. OAuth authorization code with PKCE; OIDC identity/sign-in distinction.
 8. Service clients: API keys versus OAuth client credentials and scopes.
 9. MFA/passkeys; enterprise SAML/SSO as a later separate comparison/experiment.
-10. Minimal protected HTTP endpoints and focused auth regression exercises,
-    using libraries and fictional/local identities.
+10. Minimal session HTTP endpoints already exercised; future auth mechanisms use
+    focused local/HTTP examples where needed, not a duplicate regression-drill
+    requirement. Continue using libraries and fictional/local identities.
 
-Adapt order for prerequisites; item 2 is partially covered, and items 3–10 remain
-planned rather than completed exercises.
-JWT was introduced conceptually, but no JWT exercise has been completed. Sources
-consulted: OWASP authentication/session guidance and RFC 9700 for OAuth security.
-No code/dependencies changed or auth tests run while recording this plan.
+Remaining learning grouped for pacing (2026-12-09): seven major blocks including
+the current one: (1) refresh rotation/reuse/revocation; (2) authorization;
+(3) browser protections; (4) OAuth/OIDC/PKCE with an enterprise SSO/SAML comparison;
+(5) API keys/service-client authentication; (6) account recovery/password reset;
+(7) MFA/passkeys. These are grouped topics, not an exact count of definitions or
+exercises. One focused exercise per new mechanism, with depth when unfamiliar;
+deferred hardening is not a gate. This update reconciles older status with the
+verified checkpoints; it does not claim unfinished examples are complete.
 
 Learning/build split confirmed (2026-11-21): cover backend concepts first, then
 build the integrated backend. Use concise explanations and isolated experiments

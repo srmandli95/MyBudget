@@ -1040,6 +1040,10 @@ SameSite concerns the initiating site's context, not the number of browser tabs.
 
 **An access token authorizes API access; a refresh token is a separate credential used to obtain new access under the issuer's policy.** The client submits a still-valid refresh credential instead of another password submission to the renewal service, which issues a new access token rather than extending the expired one; PyJWT does not perform that exchange automatically. An expired/revoked refresh token prevents renewal and normally requires reauthentication, but does not by itself invalidate an existing unexpired access token. [Refresh-token flow](https://www.rfc-editor.org/rfc/rfc6749.html#section-1.5).
 
+### What is refresh-token rotation?
+
+**Each successful refresh invalidates the presented refresh token and issues a replacement alongside new access.** The client stores the replacement for its next renewal, and the old refresh credential must no longer work. This replaces a client credential, unlike signing-key rotation, which changes the issuer's signing keys. [Refresh-token rotation](https://www.rfc-editor.org/rfc/rfc9700.html#section-4.14.2).
+
 ### How do cookie delivery and a bearer header differ?
 
 **Cookies are normally attached by the browser automatically; an Authorization bearer header is normally attached explicitly by client application code.** Both travel in HTTP headers and carry values the server validates. Moving a session ID from Cookie to Authorization changes its delivery, not the server-side session lookup; a token can also be stored in a cookie.

@@ -21,6 +21,17 @@ def issue_access_token(user_id: int, lifetime_seconds: int = 300) -> str:
         algorithm="HS256",
     )
 
+def rotate_refresh_token(refresh_token: str) -> tuple[str, str]:
+    user_id = get_refresh_user(refresh_token)
+    new_access_toekn = renew_access_token(refresh_token)
+    new_refresh = create_refresh_token(user_id)
+    del refresh_store[refresh_token]
+
+    if not new_refresh:
+        raise ("Issue genrating new refresh token")
+
+    return (new_access_toekn, new_refresh)
+
 
 def create_refresh_token(user_id: int, lifetime_seconds: int = 3600) -> str:
     token = secrets.token_urlsafe(32)
